@@ -154,6 +154,11 @@ public class ParticleFilter {
         checkParticles(step);
         //Scale weights and add to logP
         double logP = particles.scaleWeightsAndGetLogP(Storage.confidenceSplit[phiIndex]);
+        //All particles have a combined weight of -Inf, although neither likelihood is -Inf for all of them
+        if (logP == Double.NEGATIVE_INFINITY) {
+            System.out.println("Quitting due to neginf combined particles; step " + step);
+            return true;
+        }
         logLikelihoodCandidate += logP;
 
         checkParticles(step);

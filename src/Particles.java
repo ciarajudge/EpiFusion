@@ -300,6 +300,14 @@ public class Particles {
                 iter++;
             }
 
+            //Every particle's combined weight is -Inf (or one is NaN). This can happen when each particle fails either
+            //the epi or the phylo likelihood but neither fails for all particles, so checkEpiLikelihoods and
+            //checkPhyloLikelihoods do not catch it. Scaling would make every weight NaN, and resampling would then
+            //leave every particle null, so return -Inf instead and let the filter step quit.
+            if (Double.isNaN(maxLogWeight) || maxLogWeight == Double.NEGATIVE_INFINITY) {
+                return Double.NEGATIVE_INFINITY;
+            }
+
             double sumOfScaledWeights = 0;
             for (int p=0; p<N; p++){
                 particleWeights[p] = Math.exp(logParticleWeights[p] - maxLogWeight);
